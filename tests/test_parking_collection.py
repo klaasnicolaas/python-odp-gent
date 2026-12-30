@@ -110,6 +110,16 @@ def test_original_identity_and_measurement() -> None:
     assert parsed.updated_at == datetime(2026, 10, 13, 10, 3, 19, tzinfo=UTC)
 
 
+def test_negative_availability() -> None:
+    """A bad reading must not discard the facility or imply zero free spaces."""
+    row = facility()
+    row["fields"]["availablecapacity"] = -3
+    parsed = ParkingFacility.from_dict(row)
+    assert parsed.free_space is None
+    assert parsed.total_capacity == 100
+    assert parsed.facility_id == row["fields"]["id"]
+
+
 @pytest.mark.parametrize("time", [None, "", "bad", "2026-10-13T10:00:00"])
 def test_unknown_measurements(time: str | None) -> None:
     """Undated values stay unknown; there is no retrieval-time substitute."""

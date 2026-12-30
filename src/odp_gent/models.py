@@ -297,6 +297,9 @@ class ParkingFacility:
                 measured_at = None
             if measured_at is not None and measured_at.utcoffset() is None:
                 measured_at = None
+        available = fields.get("availablecapacity")
+        if type(available) is int and available < 0:
+            available = None
         return cls(
             facility_id=identity,
             name=name,
@@ -305,7 +308,7 @@ class ParkingFacility:
             latitude=coordinates[1],
             updated_at=measured_at,
             total_capacity=_parking_count(fields.get("totalcapacity")),
-            free_space=_parking_count(fields.get("availablecapacity")),
+            free_space=_parking_count(available),
             is_open=_parking_flag(fields.get("isopennow")),
             temporary_closed=_parking_flag(fields.get("temporaryclosed")),
         )
